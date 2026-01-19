@@ -78,6 +78,22 @@ export default function Signup({ setUser }) {
         <div className="glass-card p-8">
           <form onSubmit={handleSignup} className="space-y-6">
             <div className="space-y-2">
+              <Label htmlFor="role" className="text-white">I am a</Label>
+              <select
+                id="role"
+                value={role}
+                onChange={(e) => setRole(e.target.value)}
+                className="w-full rounded-lg border-white/10 bg-white/5 text-white p-2 focus:ring-2 focus:ring-[#00F0FF]/50"
+                data-testid="signup-role-select"
+              >
+                <option value="student">Student</option>
+                <option value="company">Company/Recruiter</option>
+                <option value="alumni">Alumni</option>
+                <option value="tpo">TPO (Training & Placement Officer)</option>
+              </select>
+            </div>
+            
+            <div className="space-y-2">
               <Label htmlFor="name" className="text-white">Full Name</Label>
               <Input
                 id="name"
@@ -90,6 +106,51 @@ export default function Signup({ setUser }) {
                 data-testid="signup-name-input"
               />
             </div>
+            
+            {role === "company" && (
+              <div className="space-y-2">
+                <Label htmlFor="companyName" className="text-white">Company Name</Label>
+                <Input
+                  id="companyName"
+                  type="text"
+                  placeholder="Tech Corp Inc."
+                  value={companyName}
+                  onChange={(e) => setCompanyName(e.target.value)}
+                  required
+                  className="bg-white/5 border-white/10 text-white placeholder:text-gray-500 focus:ring-2 focus:ring-[#00F0FF]/50"
+                />
+              </div>
+            )}
+            
+            {role === "alumni" && (
+              <>
+                <div className="space-y-2">
+                  <Label htmlFor="graduationYear" className="text-white">Graduation Year</Label>
+                  <Input
+                    id="graduationYear"
+                    type="number"
+                    placeholder="2020"
+                    value={graduationYear}
+                    onChange={(e) => setGraduationYear(e.target.value)}
+                    required
+                    className="bg-white/5 border-white/10 text-white placeholder:text-gray-500 focus:ring-2 focus:ring-[#00F0FF]/50"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="currentCompany" className="text-white">Current Company</Label>
+                  <Input
+                    id="currentCompany"
+                    type="text"
+                    placeholder="Google"
+                    value={currentCompany}
+                    onChange={(e) => setCurrentCompany(e.target.value)}
+                    required
+                    className="bg-white/5 border-white/10 text-white placeholder:text-gray-500 focus:ring-2 focus:ring-[#00F0FF]/50"
+                  />
+                </div>
+              </>
+            )}
+            
             <div className="space-y-2">
               <Label htmlFor="email" className="text-white">Email</Label>
               <Input
