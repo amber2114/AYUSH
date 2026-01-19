@@ -13,6 +13,10 @@ export default function Signup({ setUser }) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [role, setRole] = useState("student");
+  const [companyName, setCompanyName] = useState("");
+  const [graduationYear, setGraduationYear] = useState("");
+  const [currentCompany, setCurrentCompany] = useState("");
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
 
