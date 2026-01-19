@@ -90,6 +90,7 @@ function App() {
           <Route path="/roadmap/:companyId" element={user ? <Roadmap user={user} /> : <Navigate to="/login" />} />
           <Route path="/applications" element={user ? <Applications user={user} /> : <Navigate to="/login" />} />
           <Route path="/interview/:companyId" element={user ? <MockInterview user={user} /> : <Navigate to="/login" />} />
+          <Route path="/mock-interview-ai" element={user?.role === "student" ? <MockInterviewAI user={user} /> : <Navigate to="/dashboard" />} />
           <Route path="/analytics" element={user ? <Analytics user={user} /> : <Navigate to="/login" />} />
           <Route path="/profile" element={user ? <Profile user={user} setUser={setUser} /> : <Navigate to="/login" />} />
         </Routes>
