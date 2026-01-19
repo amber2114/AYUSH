@@ -344,6 +344,373 @@ Return ONLY the JSON array, no other text."""
             } for i in range(6)
         ]
 
+# ============= Mock Interview AI Helper Functions =============
+def get_interview_questions_for_role(role: str, company_name: Optional[str] = None) -> List[Dict[str, Any]]:
+    """Generate role-specific interview questions"""
+    base_questions = {
+        "Software Engineer": [
+            {"id": "se1", "question": "Explain the difference between process and thread. When would you use each?", "category": "technical", "difficulty": "medium", "expected_keywords": ["process", "thread", "memory", "context switch", "parallelism"]},
+            {"id": "se2", "question": "Describe a challenging bug you encountered and how you debugged it.", "category": "behavioral", "difficulty": "medium", "expected_keywords": ["debugging", "root cause", "systematic", "testing"]},
+            {"id": "se3", "question": "Design a URL shortening service. What components would you need?", "category": "technical", "difficulty": "hard", "expected_keywords": ["database", "hash", "redirect", "scalability", "API"]},
+            {"id": "se4", "question": "How do you approach learning a new technology quickly?", "category": "behavioral", "difficulty": "easy", "expected_keywords": ["documentation", "hands-on", "practice", "resources"]},
+            {"id": "se5", "question": "Explain time and space complexity. Give an example of a trade-off.", "category": "technical", "difficulty": "medium", "expected_keywords": ["Big O", "time", "space", "trade-off", "algorithm"]},
+        ],
+        "Data Analyst": [
+            {"id": "da1", "question": "Explain the difference between SQL JOIN types with examples.", "category": "technical", "difficulty": "medium", "expected_keywords": ["inner", "outer", "left", "right", "full"]},
+            {"id": "da2", "question": "How would you handle missing data in a dataset?", "category": "technical", "difficulty": "medium", "expected_keywords": ["imputation", "deletion", "analysis", "bias"]},
+            {"id": "da3", "question": "Describe a time when your analysis influenced a business decision.", "category": "behavioral", "difficulty": "medium", "expected_keywords": ["data", "insight", "decision", "impact"]},
+            {"id": "da4", "question": "What metrics would you track to measure user engagement?", "category": "situational", "difficulty": "medium", "expected_keywords": ["DAU", "MAU", "retention", "session", "conversion"]},
+            {"id": "da5", "question": "Explain correlation vs causation with an example.", "category": "technical", "difficulty": "easy", "expected_keywords": ["correlation", "causation", "relationship", "experiment"]},
+        ],
+        "Product Manager": [
+            {"id": "pm1", "question": "How do you prioritize features when resources are limited?", "category": "situational", "difficulty": "medium", "expected_keywords": ["framework", "impact", "effort", "stakeholder", "data"]},
+            {"id": "pm2", "question": "Describe a product you love. How would you improve it?", "category": "behavioral", "difficulty": "easy", "expected_keywords": ["user", "problem", "solution", "metrics"]},
+            {"id": "pm3", "question": "How would you measure the success of a new feature launch?", "category": "technical", "difficulty": "medium", "expected_keywords": ["KPIs", "metrics", "A/B test", "user feedback"]},
+            {"id": "pm4", "question": "Walk me through how you would handle conflicting stakeholder requirements.", "category": "situational", "difficulty": "hard", "expected_keywords": ["communication", "trade-off", "alignment", "data-driven"]},
+            {"id": "pm5", "question": "What's your approach to understanding user needs?", "category": "behavioral", "difficulty": "easy", "expected_keywords": ["research", "interviews", "analytics", "empathy"]},
+        ],
+        "Frontend Developer": [
+            {"id": "fe1", "question": "Explain the virtual DOM and why React uses it.", "category": "technical", "difficulty": "medium", "expected_keywords": ["virtual DOM", "reconciliation", "performance", "diffing"]},
+            {"id": "fe2", "question": "How do you optimize a slow-loading web page?", "category": "technical", "difficulty": "medium", "expected_keywords": ["lazy loading", "caching", "minification", "compression"]},
+            {"id": "fe3", "question": "Describe your approach to making a website accessible.", "category": "behavioral", "difficulty": "medium", "expected_keywords": ["ARIA", "semantic HTML", "keyboard", "screen reader"]},
+            {"id": "fe4", "question": "What is the CSS box model? Explain with an example.", "category": "technical", "difficulty": "easy", "expected_keywords": ["content", "padding", "border", "margin"]},
+            {"id": "fe5", "question": "How do you handle state management in a large application?", "category": "technical", "difficulty": "hard", "expected_keywords": ["Redux", "Context", "state", "props", "global"]},
+        ],
+        "Backend Developer": [
+            {"id": "be1", "question": "Explain RESTful API design principles.", "category": "technical", "difficulty": "medium", "expected_keywords": ["REST", "HTTP methods", "stateless", "resources", "endpoints"]},
+            {"id": "be2", "question": "How would you handle database optimization for a slow query?", "category": "technical", "difficulty": "hard", "expected_keywords": ["indexing", "explain", "query plan", "normalization"]},
+            {"id": "be3", "question": "Describe how you ensure security in your backend applications.", "category": "behavioral", "difficulty": "medium", "expected_keywords": ["authentication", "authorization", "encryption", "validation"]},
+            {"id": "be4", "question": "What is the difference between SQL and NoSQL databases?", "category": "technical", "difficulty": "easy", "expected_keywords": ["relational", "schema", "scalability", "ACID"]},
+            {"id": "be5", "question": "How do you design a system for high availability?", "category": "technical", "difficulty": "hard", "expected_keywords": ["redundancy", "load balancing", "failover", "replication"]},
+        ],
+    }
+    
+    # Default to Software Engineer if role not found
+    questions = base_questions.get(role, base_questions["Software Engineer"])
+    
+    # Add company context if provided
+    if company_name:
+        questions = [
+            {**q, "question": q["question"].replace("your", f"your work at {company_name}") if "your" in q["question"] else q["question"]}
+            for q in questions
+        ]
+    
+    return questions
+
+async def extract_audio_from_video(video_path: str) -> str:
+    """Extract audio from video file using ffmpeg"""
+    audio_path = video_path.rsplit('.', 1)[0] + '.mp3'
+    try:
+        process = await asyncio.create_subprocess_exec(
+            'ffmpeg', '-i', video_path, '-vn', '-acodec', 'libmp3lame', '-q:a', '4', '-y', audio_path,
+            stdout=asyncio.subprocess.DEVNULL,
+            stderr=asyncio.subprocess.DEVNULL
+        )
+        await process.wait()
+        if process.returncode == 0 and os.path.exists(audio_path):
+            return audio_path
+    except Exception as e:
+        logging.error(f"Audio extraction error: {e}")
+    return ""
+
+async def transcribe_audio(audio_path: str) -> str:
+    """Transcribe audio to text using OpenAI Whisper"""
+    try:
+        stt = OpenAISpeechToText(api_key=EMERGENT_LLM_KEY)
+        with open(audio_path, "rb") as audio_file:
+            response = await stt.transcribe(
+                file=audio_file,
+                model="whisper-1",
+                response_format="json",
+                language="en"
+            )
+        return response.text
+    except Exception as e:
+        logging.error(f"Transcription error: {e}")
+        return ""
+
+def analyze_performance_heuristics(transcript: str, response_latency_ms: int, audio_duration_ms: int) -> Dict[str, Any]:
+    """Analyze performance metrics using heuristics (no emotion detection)"""
+    
+    # Filler words analysis
+    filler_words = ["um", "uh", "like", "you know", "basically", "actually", "sort of", "kind of", "I mean", "so", "well"]
+    words = transcript.lower().split()
+    total_words = len(words)
+    filler_count = sum(1 for word in words if word.strip('.,!?') in filler_words)
+    filler_ratio = (filler_count / max(total_words, 1)) * 100
+    filler_score = max(0, 100 - (filler_ratio * 5))  # Penalize filler words
+    
+    # Response latency score (ideal: 1-3 seconds)
+    latency_seconds = response_latency_ms / 1000
+    if latency_seconds < 1:
+        latency_score = 70  # Too quick, might be unprepared
+    elif latency_seconds <= 3:
+        latency_score = 100  # Ideal thinking time
+    elif latency_seconds <= 5:
+        latency_score = 85
+    elif latency_seconds <= 10:
+        latency_score = 70
+    else:
+        latency_score = max(40, 100 - (latency_seconds - 3) * 5)
+    
+    # Speech fluency (words per minute)
+    duration_minutes = max(audio_duration_ms / 60000, 0.1)
+    wpm = total_words / duration_minutes
+    if 120 <= wpm <= 160:  # Ideal speaking pace
+        fluency_score = 100
+    elif 100 <= wpm < 120 or 160 < wpm <= 180:
+        fluency_score = 85
+    elif 80 <= wpm < 100 or 180 < wpm <= 200:
+        fluency_score = 70
+    else:
+        fluency_score = max(40, 100 - abs(wpm - 140) / 2)
+    
+    # Pause/hesitation detection (multiple consecutive periods or long pauses indicated by punctuation)
+    pause_indicators = transcript.count('...') + transcript.count('. . .') + transcript.count('—')
+    hesitation_ratio = (pause_indicators / max(total_words / 10, 1)) * 100
+    hesitation_score = max(0, 100 - (hesitation_ratio * 10))
+    
+    # Answer structure (presence of clear points, examples, conclusions)
+    structure_indicators = [
+        "first" in transcript.lower(),
+        "second" in transcript.lower() or "then" in transcript.lower(),
+        "example" in transcript.lower() or "instance" in transcript.lower(),
+        "because" in transcript.lower() or "reason" in transcript.lower(),
+        "conclusion" in transcript.lower() or "summary" in transcript.lower() or "finally" in transcript.lower(),
+    ]
+    structure_score = (sum(structure_indicators) / len(structure_indicators)) * 100
+    
+    # Calculate overall performance score
+    overall_score = (
+        latency_score * 0.15 +
+        fluency_score * 0.25 +
+        hesitation_score * 0.20 +
+        filler_score * 0.20 +
+        structure_score * 0.20
+    )
+    
+    observations = []
+    if filler_ratio > 5:
+        observations.append(f"High usage of filler words ({filler_count} detected)")
+    if latency_seconds > 5:
+        observations.append("Consider starting your response more promptly")
+    if wpm < 100:
+        observations.append("Speaking pace is slow - try to be more confident")
+    elif wpm > 180:
+        observations.append("Speaking pace is fast - slow down for clarity")
+    if not any(structure_indicators[:2]):
+        observations.append("Structure your answers with clear points")
+    if hesitation_ratio > 3:
+        observations.append("Reduce pauses and hesitations for smoother delivery")
+    
+    if not observations:
+        observations.append("Good overall presentation delivery")
+    
+    return {
+        "score": round(overall_score, 1),
+        "response_latency_score": round(latency_score, 1),
+        "speech_fluency_score": round(fluency_score, 1),
+        "hesitation_score": round(hesitation_score, 1),
+        "filler_word_score": round(filler_score, 1),
+        "answer_structure_score": round(structure_score, 1),
+        "breakdown": {
+            "words_per_minute": round(wpm, 1),
+            "filler_word_count": filler_count,
+            "total_words": total_words,
+            "response_latency_seconds": round(latency_seconds, 2),
+            "audio_duration_seconds": round(audio_duration_ms / 1000, 2)
+        },
+        "observations": observations
+    }
+
+async def analyze_capability_with_ai(transcript: str, question: Dict[str, Any], role: str) -> Dict[str, Any]:
+    """Analyze technical capability using GPT-5.2"""
+    try:
+        chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=str(uuid.uuid4()),
+            system_message="""You are an expert technical interviewer. Analyze the candidate's answer objectively.
+Be fair and constructive. Score based on actual content quality, not just length."""
+        ).with_model("openai", "gpt-5.2")
+        
+        expected_keywords = question.get("expected_keywords", [])
+        
+        prompt = f"""Analyze this interview answer for a {role} position.
+
+Question: {question['question']}
+Category: {question['category']}
+Difficulty: {question['difficulty']}
+Expected concepts: {', '.join(expected_keywords)}
+
+Candidate's Answer:
+{transcript}
+
+Evaluate and return ONLY a JSON object with this exact structure:
+{{
+  "technical_correctness": <0-100 score>,
+  "concept_clarity": <0-100 score>,
+  "depth_of_explanation": <0-100 score>,
+  "domain_terminology": <0-100 score>,
+  "keywords_matched": ["list of expected keywords found"],
+  "keywords_missing": ["list of expected keywords not found"],
+  "strengths": ["2-3 specific strengths"],
+  "improvements": ["2-3 specific areas to improve"]
+}}
+
+Be objective. An empty or irrelevant answer should score near 0. A perfect answer should score near 100.
+Return ONLY the JSON, no other text."""
+
+        message = UserMessage(text=prompt)
+        response = await chat.send_message(message)
+        
+        json_str = response.strip()
+        if json_str.startswith("```json"):
+            json_str = json_str.split("```json")[1].split("```")[0].strip()
+        elif json_str.startswith("```"):
+            json_str = json_str.split("```")[1].split("```")[0].strip()
+        
+        analysis = json.loads(json_str)
+        
+        # Calculate overall capability score
+        overall_score = (
+            analysis.get("technical_correctness", 50) * 0.35 +
+            analysis.get("concept_clarity", 50) * 0.25 +
+            analysis.get("depth_of_explanation", 50) * 0.25 +
+            analysis.get("domain_terminology", 50) * 0.15
+        )
+        
+        return {
+            "score": round(overall_score, 1),
+            "technical_correctness": analysis.get("technical_correctness", 50),
+            "concept_clarity": analysis.get("concept_clarity", 50),
+            "depth_of_explanation": analysis.get("depth_of_explanation", 50),
+            "domain_terminology": analysis.get("domain_terminology", 50),
+            "breakdown": {
+                "keywords_matched": analysis.get("keywords_matched", []),
+                "keywords_missing": analysis.get("keywords_missing", [])
+            },
+            "strengths": analysis.get("strengths", ["Good attempt"]),
+            "improvements": analysis.get("improvements", ["Practice more detailed responses"])
+        }
+    except Exception as e:
+        logging.error(f"Capability analysis error: {e}")
+        # Fallback heuristic analysis
+        words = transcript.split()
+        word_count = len(words)
+        keyword_matches = sum(1 for kw in question.get("expected_keywords", []) if kw.lower() in transcript.lower())
+        
+        base_score = min(word_count / 3, 40)  # Basic length score
+        keyword_score = (keyword_matches / max(len(question.get("expected_keywords", [])), 1)) * 40
+        
+        return {
+            "score": round(base_score + keyword_score, 1),
+            "technical_correctness": round(base_score + keyword_score, 1),
+            "concept_clarity": round(base_score, 1),
+            "depth_of_explanation": round(min(word_count / 5, 50), 1),
+            "domain_terminology": round(keyword_score, 1),
+            "breakdown": {"keywords_matched": [], "keywords_missing": question.get("expected_keywords", [])},
+            "strengths": ["Attempted to answer"],
+            "improvements": ["Provide more detailed technical explanations"]
+        }
+
+def classify_gap(capability_score: float, performance_score: float) -> Dict[str, Any]:
+    """Classify the gap between capability and performance"""
+    
+    HIGH_THRESHOLD = 65
+    LOW_THRESHOLD = 45
+    
+    cap_high = capability_score >= HIGH_THRESHOLD
+    perf_high = performance_score >= HIGH_THRESHOLD
+    cap_low = capability_score < LOW_THRESHOLD
+    perf_low = performance_score < LOW_THRESHOLD
+    
+    if cap_high and perf_low:
+        gap_type = "confidence_gap"
+        explanation = "You demonstrate strong technical knowledge but struggle to present it effectively. This is a confidence and communication gap, not a knowledge problem."
+        recommendations = [
+            "Practice speaking your thoughts out loud while solving problems",
+            "Record yourself answering questions and review for improvement",
+            "Join mock interview groups to build presentation confidence",
+            "Use structured frameworks like STAR for behavioral questions",
+            "Focus on breathing and pacing during responses"
+        ]
+    elif cap_low and perf_high:
+        gap_type = "capability_risk"
+        explanation = "You present yourself well but your technical depth needs strengthening. Focus on building stronger foundational knowledge."
+        recommendations = [
+            "Dedicate focused study time to core concepts",
+            "Practice coding problems daily on platforms like LeetCode",
+            "Build projects to apply theoretical knowledge",
+            "Review fundamentals of data structures and algorithms",
+            "Seek mentorship from experienced professionals"
+        ]
+    elif cap_high and perf_high:
+        gap_type = "job_ready"
+        explanation = "Excellent! You demonstrate both strong technical capability and confident presentation. You're well-prepared for interviews."
+        recommendations = [
+            "Continue practicing to maintain your edge",
+            "Help others to solidify your understanding",
+            "Explore advanced topics in your domain",
+            "Consider mock interviews with industry professionals",
+            "Stay updated with latest industry trends"
+        ]
+    else:  # cap_low and perf_low
+        gap_type = "needs_training"
+        explanation = "Both technical knowledge and interview presentation need development. Focus on systematic improvement in both areas."
+        recommendations = [
+            "Start with fundamental concept review",
+            "Create a structured 4-6 week study plan",
+            "Practice explaining concepts to others regularly",
+            "Record and review your mock interviews",
+            "Consider joining study groups or bootcamps",
+            "Focus on one area at a time to avoid overwhelm"
+        ]
+    
+    return {
+        "gap_type": gap_type,
+        "capability_score": round(capability_score, 1),
+        "performance_score": round(performance_score, 1),
+        "explanation": explanation,
+        "recommendations": recommendations
+    }
+
+async def generate_overall_feedback(capability_analysis: Dict, performance_analysis: Dict, gap_classification: Dict, role: str) -> str:
+    """Generate comprehensive feedback using AI"""
+    try:
+        chat = LlmChat(
+            api_key=EMERGENT_LLM_KEY,
+            session_id=str(uuid.uuid4()),
+            system_message="You are a supportive career coach providing actionable interview feedback."
+        ).with_model("openai", "gpt-5.2")
+        
+        prompt = f"""Generate personalized interview feedback for a {role} candidate.
+
+Capability Score: {capability_analysis['score']}/100
+Performance Score: {performance_analysis['score']}/100
+Gap Classification: {gap_classification['gap_type'].replace('_', ' ').title()}
+
+Capability Details:
+- Technical Correctness: {capability_analysis['technical_correctness']}%
+- Concept Clarity: {capability_analysis['concept_clarity']}%
+- Strengths: {', '.join(capability_analysis.get('strengths', []))}
+- Improvements: {', '.join(capability_analysis.get('improvements', []))}
+
+Performance Details:
+- Speech Fluency: {performance_analysis['speech_fluency_score']}%
+- Answer Structure: {performance_analysis['answer_structure_score']}%
+- Observations: {', '.join(performance_analysis.get('observations', []))}
+
+Write 3-4 sentences of encouraging, actionable feedback. Be specific and constructive. Focus on the most impactful changes they can make. Keep it under 100 words."""
+
+        message = UserMessage(text=prompt)
+        response = await chat.send_message(message)
+        return response.strip()
+    except Exception as e:
+        logging.error(f"Feedback generation error: {e}")
+        return f"Based on your interview, your capability score is {capability_analysis['score']}% and performance score is {performance_analysis['score']}%. Focus on {gap_classification['recommendations'][0].lower()} to improve."
+
+import asyncio
+
 # ============= Auth Routes =============
 @api_router.post("/auth/signup")
 async def signup(user_data: UserSignup):
