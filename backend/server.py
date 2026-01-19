@@ -125,6 +125,65 @@ class TrendReport(BaseModel):
     obsolete_skills: List[str]
     critical_skills: List[str]
 
+# ============= Mock Interview AI Models =============
+class InterviewQuestion(BaseModel):
+    id: str
+    question: str
+    category: str  # technical, behavioral, situational
+    difficulty: str  # easy, medium, hard
+    expected_keywords: List[str] = []
+    role_specific: bool = False
+
+class MockInterviewResponse(BaseModel):
+    question_id: str
+    transcript: str = ""
+    video_filename: str = ""
+    response_latency_ms: int = 0
+    audio_duration_ms: int = 0
+
+class CapabilityAnalysis(BaseModel):
+    score: float
+    technical_correctness: float
+    concept_clarity: float
+    depth_of_explanation: float
+    domain_terminology: float
+    breakdown: Dict[str, Any]
+    strengths: List[str]
+    improvements: List[str]
+
+class PerformanceAnalysis(BaseModel):
+    score: float
+    response_latency_score: float
+    speech_fluency_score: float
+    hesitation_score: float
+    filler_word_score: float
+    answer_structure_score: float
+    breakdown: Dict[str, Any]
+    observations: List[str]
+
+class GapClassification(BaseModel):
+    gap_type: str  # confidence_gap, capability_risk, job_ready, needs_training
+    capability_score: float
+    performance_score: float
+    explanation: str
+    recommendations: List[str]
+
+class MockInterviewSession(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    user_id: str
+    target_role: str
+    target_company: Optional[str] = None
+    questions: List[Dict[str, Any]] = []
+    responses: List[Dict[str, Any]] = []
+    capability_analysis: Optional[Dict[str, Any]] = None
+    performance_analysis: Optional[Dict[str, Any]] = None
+    gap_classification: Optional[Dict[str, Any]] = None
+    overall_feedback: Optional[str] = None
+    status: str = "pending"  # pending, in_progress, analyzing, completed
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    completed_at: Optional[datetime] = None
+
 # ============= Helper Functions =============
 def hash_password(password: str) -> str:
     return pwd_context.hash(password)
