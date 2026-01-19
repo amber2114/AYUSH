@@ -25,10 +25,20 @@ export default function Signup({ setUser }) {
     setLoading(true);
 
     try {
+      const payload = { 
+        name, 
+        email, 
+        password, 
+        role,
+        ...(role === "company" && { company_name: companyName }),
+        ...(role === "alumni" && { graduation_year: parseInt(graduationYear), current_company: currentCompany }),
+        ...(role === "tpo" && { college: "Demo College" })
+      };
+
       const response = await fetch(`${API}/auth/signup`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, password, role: "student" }),
+        body: JSON.stringify(payload),
       });
 
       const data = await response.json();
@@ -37,7 +47,12 @@ export default function Signup({ setUser }) {
         localStorage.setItem("token", data.token);
         setUser(data.user);
         toast.success("Account created successfully!");
-        navigate("/dashboard");
+        
+        // Navigate based on role
+        if (role === "company") navigate("/company/dashboard");
+        else if (role === "alumni") navigate("/alumni/dashboard");
+        else if (role === "tpo") navigate("/tpo/dashboard");
+        else navigate("/dashboard");
       } else {
         toast.error(data.detail || "Signup failed");
       }
