@@ -35,7 +35,7 @@ export default function TPODashboard({ user }) {
   const fetchAllData = async () => {
     const token = localStorage.getItem("token");
     try {
-      const [dashRes, distRes, gapsRes, branchRes, trustRes, funnelRes, alumniRes, fairRes] = await Promise.all([
+      const [dashRes, distRes, gapsRes, branchRes, trustRes, funnelRes, alumniRes, fairRes, mockRes] = await Promise.all([
         fetch(`${API}/tpo/dashboard`, { headers: { Authorization: `Bearer ${token}` } }),
         fetch(`${API}/tpo/company-readiness-distribution`, { headers: { Authorization: `Bearer ${token}` } }),
         fetch(`${API}/tpo/student-skill-gaps`, { headers: { Authorization: `Bearer ${token}` } }),
@@ -44,6 +44,7 @@ export default function TPODashboard({ user }) {
         fetch(`${API}/tpo/student-readiness-funnel`, { headers: { Authorization: `Bearer ${token}` } }),
         fetch(`${API}/tpo/alumni-insights`, { headers: { Authorization: `Bearer ${token}` } }),
         fetch(`${API}/tpo/fairness-reports`, { headers: { Authorization: `Bearer ${token}` } }),
+        fetch(`${API}/mock-interview/aggregated/summary`, { headers: { Authorization: `Bearer ${token}` } }),
       ]);
 
       if (dashRes.ok) setDashboard(await dashRes.json());
@@ -54,6 +55,7 @@ export default function TPODashboard({ user }) {
       if (funnelRes.ok) setFunnel((await funnelRes.json()).funnel);
       if (alumniRes.ok) setAlumniInsights(await alumniRes.json());
       if (fairRes.ok) setFairness(await fairRes.json());
+      if (mockRes.ok) setMockInterviewSummary(await mockRes.json());
     } catch (error) {
       toast.error("Failed to load dashboard data");
     } finally {
