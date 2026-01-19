@@ -38,6 +38,10 @@ JWT_SECRET = os.environ['JWT_SECRET']
 JWT_ALGORITHM = "HS256"
 EMERGENT_LLM_KEY = os.environ['EMERGENT_LLM_KEY']
 
+# Video uploads directory
+UPLOADS_DIR = ROOT_DIR / "uploads" / "videos"
+UPLOADS_DIR.mkdir(parents=True, exist_ok=True)
+
 # Create the main app
 app = FastAPI()
 api_router = APIRouter(prefix="/api")
