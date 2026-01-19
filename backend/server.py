@@ -1552,6 +1552,370 @@ async def get_skills_analysis(current_user: User = Depends(get_current_user)):
     
     return {"skills": skill_analysis[:8]}
 
+# ============= Mock Interview AI Routes =============
+@api_router.get("/mock-interview/roles")
+async def get_available_roles(current_user: User = Depends(get_current_user)):
+    """Get list of available roles for mock interview"""
+    if current_user.role != "student":
+        raise HTTPException(status_code=403, detail="Only students can access mock interviews")
+    
+    roles = [
+        {"id": "Software Engineer", "name": "Software Engineer", "description": "Technical coding and system design questions"},
+        {"id": "Data Analyst", "name": "Data Analyst", "description": "SQL, statistics, and data analysis questions"},
+        {"id": "Product Manager", "name": "Product Manager", "description": "Product strategy and prioritization questions"},
+        {"id": "Frontend Developer", "name": "Frontend Developer", "description": "React, CSS, and web performance questions"},
+        {"id": "Backend Developer", "name": "Backend Developer", "description": "API design, databases, and system architecture"},
+    ]
+    return {"roles": roles}
+
+@api_router.post("/mock-interview/start")
+async def start_mock_interview(
+    target_role: str = Form(...),
+    target_company: Optional[str] = Form(None),
+    current_user: User = Depends(get_current_user)
+):
+    """Start a new mock interview session"""
+    if current_user.role != "student":
+        raise HTTPException(status_code=403, detail="Only students can start mock interviews")
+    
+    # Get questions for the role
+    questions = get_interview_questions_for_role(target_role, target_company)
+    
+    session = MockInterviewSession(
+        user_id=current_user.id,
+        target_role=target_role,
+        target_company=target_company,
+        questions=questions,
+        status="in_progress"
+    )
+    
+    session_dict = session.model_dump()
+    session_dict["created_at"] = session_dict["created_at"].isoformat()
+    
+    await db.mock_interviews.insert_one(session_dict)
+    
+    return {
+        "session_id": session.id,
+        "target_role": target_role,
+        "target_company": target_company,
+        "questions": questions,
+        "total_questions": len(questions)
+    }
+
+@api_router.post("/mock-interview/{session_id}/upload-response")
+async def upload_video_response(
+    session_id: str,
+    question_id: str = Form(...),
+    response_latency_ms: int = Form(0),
+    video: UploadFile = File(...),
+    current_user: User = Depends(get_current_user)
+):
+    """Upload a video response for a question"""
+    if current_user.role != "student":
+        raise HTTPException(status_code=403, detail="Only students can submit responses")
+    
+    # Verify session exists and belongs to user
+    session = await db.mock_interviews.find_one(
+        {"id": session_id, "user_id": current_user.id},
+        {"_id": 0}
+    )
+    if not session:
+        raise HTTPException(status_code=404, detail="Interview session not found")
+    
+    if session["status"] == "completed":
+        raise HTTPException(status_code=400, detail="Session already completed")
+    
+    # Save video file
+    video_filename = f"{session_id}_{question_id}_{uuid.uuid4().hex[:8]}.webm"
+    video_path = UPLOADS_DIR / video_filename
+    
+    async with aiofiles.open(video_path, 'wb') as f:
+        content = await video.read()
+        await f.write(content)
+    
+    # Extract audio and transcribe
+    audio_path = await extract_audio_from_video(str(video_path))
+    transcript = ""
+    audio_duration_ms = 0
+    
+    if audio_path and os.path.exists(audio_path):
+        transcript = await transcribe_audio(audio_path)
+        # Get audio duration
+        try:
+            result = subprocess.run(
+                ['ffprobe', '-v', 'error', '-show_entries', 'format=duration', 
+                 '-of', 'default=noprint_wrappers=1:nokey=1', audio_path],
+                capture_output=True, text=True
+            )
+            audio_duration_ms = int(float(result.stdout.strip()) * 1000)
+        except:
+            audio_duration_ms = 30000  # Default 30 seconds
+        
+        # Cleanup audio file
+        try:
+            os.remove(audio_path)
+        except:
+            pass
+    
+    # Store response
+    response_data = {
+        "question_id": question_id,
+        "video_filename": video_filename,
+        "transcript": transcript,
+        "response_latency_ms": response_latency_ms,
+        "audio_duration_ms": audio_duration_ms,
+        "submitted_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    await db.mock_interviews.update_one(
+        {"id": session_id},
+        {"$push": {"responses": response_data}}
+    )
+    
+    return {
+        "success": True,
+        "question_id": question_id,
+        "transcript": transcript,
+        "audio_duration_ms": audio_duration_ms
+    }
+
+@api_router.post("/mock-interview/{session_id}/analyze")
+async def analyze_mock_interview(
+    session_id: str,
+    background_tasks: BackgroundTasks,
+    current_user: User = Depends(get_current_user)
+):
+    """Analyze all responses and generate gap classification"""
+    if current_user.role != "student":
+        raise HTTPException(status_code=403, detail="Only students can analyze interviews")
+    
+    session = await db.mock_interviews.find_one(
+        {"id": session_id, "user_id": current_user.id},
+        {"_id": 0}
+    )
+    if not session:
+        raise HTTPException(status_code=404, detail="Interview session not found")
+    
+    if not session.get("responses"):
+        raise HTTPException(status_code=400, detail="No responses to analyze")
+    
+    # Update status to analyzing
+    await db.mock_interviews.update_one(
+        {"id": session_id},
+        {"$set": {"status": "analyzing"}}
+    )
+    
+    # Process each response
+    capability_scores = []
+    performance_scores = []
+    all_capability_analysis = []
+    all_performance_analysis = []
+    
+    for response in session["responses"]:
+        question = next(
+            (q for q in session["questions"] if q["id"] == response["question_id"]), 
+            None
+        )
+        if not question:
+            continue
+        
+        transcript = response.get("transcript", "")
+        
+        # Analyze capability (AI-powered)
+        cap_analysis = await analyze_capability_with_ai(
+            transcript, question, session["target_role"]
+        )
+        capability_scores.append(cap_analysis["score"])
+        all_capability_analysis.append({
+            "question_id": response["question_id"],
+            **cap_analysis
+        })
+        
+        # Analyze performance (heuristic-based)
+        perf_analysis = analyze_performance_heuristics(
+            transcript,
+            response.get("response_latency_ms", 0),
+            response.get("audio_duration_ms", 30000)
+        )
+        performance_scores.append(perf_analysis["score"])
+        all_performance_analysis.append({
+            "question_id": response["question_id"],
+            **perf_analysis
+        })
+    
+    # Calculate aggregate scores
+    avg_capability = sum(capability_scores) / len(capability_scores) if capability_scores else 50
+    avg_performance = sum(performance_scores) / len(performance_scores) if performance_scores else 50
+    
+    # Aggregate capability analysis
+    aggregate_capability = {
+        "score": round(avg_capability, 1),
+        "technical_correctness": round(sum(a["technical_correctness"] for a in all_capability_analysis) / len(all_capability_analysis), 1) if all_capability_analysis else 50,
+        "concept_clarity": round(sum(a["concept_clarity"] for a in all_capability_analysis) / len(all_capability_analysis), 1) if all_capability_analysis else 50,
+        "depth_of_explanation": round(sum(a["depth_of_explanation"] for a in all_capability_analysis) / len(all_capability_analysis), 1) if all_capability_analysis else 50,
+        "domain_terminology": round(sum(a["domain_terminology"] for a in all_capability_analysis) / len(all_capability_analysis), 1) if all_capability_analysis else 50,
+        "breakdown": {"per_question": all_capability_analysis},
+        "strengths": list(set(s for a in all_capability_analysis for s in a.get("strengths", []))),
+        "improvements": list(set(s for a in all_capability_analysis for s in a.get("improvements", [])))
+    }
+    
+    # Aggregate performance analysis
+    aggregate_performance = {
+        "score": round(avg_performance, 1),
+        "response_latency_score": round(sum(a["response_latency_score"] for a in all_performance_analysis) / len(all_performance_analysis), 1) if all_performance_analysis else 50,
+        "speech_fluency_score": round(sum(a["speech_fluency_score"] for a in all_performance_analysis) / len(all_performance_analysis), 1) if all_performance_analysis else 50,
+        "hesitation_score": round(sum(a["hesitation_score"] for a in all_performance_analysis) / len(all_performance_analysis), 1) if all_performance_analysis else 50,
+        "filler_word_score": round(sum(a["filler_word_score"] for a in all_performance_analysis) / len(all_performance_analysis), 1) if all_performance_analysis else 50,
+        "answer_structure_score": round(sum(a["answer_structure_score"] for a in all_performance_analysis) / len(all_performance_analysis), 1) if all_performance_analysis else 50,
+        "breakdown": {"per_question": all_performance_analysis},
+        "observations": list(set(o for a in all_performance_analysis for o in a.get("observations", [])))
+    }
+    
+    # Classify gap
+    gap_result = classify_gap(avg_capability, avg_performance)
+    
+    # Generate overall feedback
+    overall_feedback = await generate_overall_feedback(
+        aggregate_capability, aggregate_performance, gap_result, session["target_role"]
+    )
+    
+    # Update session with results
+    await db.mock_interviews.update_one(
+        {"id": session_id},
+        {
+            "$set": {
+                "capability_analysis": aggregate_capability,
+                "performance_analysis": aggregate_performance,
+                "gap_classification": gap_result,
+                "overall_feedback": overall_feedback,
+                "status": "completed",
+                "completed_at": datetime.now(timezone.utc).isoformat()
+            }
+        }
+    )
+    
+    return {
+        "session_id": session_id,
+        "capability_score": aggregate_capability["score"],
+        "performance_score": aggregate_performance["score"],
+        "gap_type": gap_result["gap_type"],
+        "gap_explanation": gap_result["explanation"],
+        "recommendations": gap_result["recommendations"],
+        "overall_feedback": overall_feedback,
+        "capability_analysis": aggregate_capability,
+        "performance_analysis": aggregate_performance
+    }
+
+@api_router.get("/mock-interview/{session_id}")
+async def get_mock_interview_session(
+    session_id: str,
+    current_user: User = Depends(get_current_user)
+):
+    """Get mock interview session details"""
+    # Students can see their own, TPO and Company can see summaries
+    session = await db.mock_interviews.find_one({"id": session_id}, {"_id": 0})
+    if not session:
+        raise HTTPException(status_code=404, detail="Session not found")
+    
+    if current_user.role == "student" and session["user_id"] != current_user.id:
+        raise HTTPException(status_code=403, detail="Access denied")
+    
+    # For TPO/Company, strip raw video references
+    if current_user.role in ["tpo", "company"]:
+        for response in session.get("responses", []):
+            response.pop("video_filename", None)
+            response.pop("transcript", None)
+    
+    return session
+
+@api_router.get("/mock-interview/history/me")
+async def get_my_mock_interviews(current_user: User = Depends(get_current_user)):
+    """Get user's mock interview history"""
+    if current_user.role != "student":
+        raise HTTPException(status_code=403, detail="Only students can view their interview history")
+    
+    sessions = await db.mock_interviews.find(
+        {"user_id": current_user.id},
+        {"_id": 0}
+    ).sort("created_at", -1).to_list(20)
+    
+    # Return summary for list view
+    summaries = []
+    for s in sessions:
+        summaries.append({
+            "id": s["id"],
+            "target_role": s["target_role"],
+            "target_company": s.get("target_company"),
+            "status": s["status"],
+            "capability_score": s.get("capability_analysis", {}).get("score"),
+            "performance_score": s.get("performance_analysis", {}).get("score"),
+            "gap_type": s.get("gap_classification", {}).get("gap_type"),
+            "created_at": s["created_at"],
+            "completed_at": s.get("completed_at")
+        })
+    
+    return {"interviews": summaries}
+
+@api_router.get("/mock-interview/aggregated/summary")
+async def get_aggregated_mock_interview_summary(current_user: User = Depends(get_current_user)):
+    """Get aggregated mock interview data for TPO/Company dashboards"""
+    if current_user.role not in ["tpo", "company"]:
+        raise HTTPException(status_code=403, detail="Access denied")
+    
+    # Get all completed sessions
+    sessions = await db.mock_interviews.find(
+        {"status": "completed"},
+        {"_id": 0}
+    ).to_list(1000)
+    
+    if not sessions:
+        return {
+            "total_interviews": 0,
+            "gap_distribution": {},
+            "avg_capability_score": 0,
+            "avg_performance_score": 0,
+            "role_breakdown": {}
+        }
+    
+    # Calculate aggregates
+    gap_counts = {"confidence_gap": 0, "capability_risk": 0, "job_ready": 0, "needs_training": 0}
+    role_stats = {}
+    total_cap = 0
+    total_perf = 0
+    
+    for s in sessions:
+        gap_type = s.get("gap_classification", {}).get("gap_type", "unknown")
+        if gap_type in gap_counts:
+            gap_counts[gap_type] += 1
+        
+        cap_score = s.get("capability_analysis", {}).get("score", 0)
+        perf_score = s.get("performance_analysis", {}).get("score", 0)
+        total_cap += cap_score
+        total_perf += perf_score
+        
+        role = s.get("target_role", "Unknown")
+        if role not in role_stats:
+            role_stats[role] = {"count": 0, "avg_cap": 0, "avg_perf": 0, "total_cap": 0, "total_perf": 0}
+        role_stats[role]["count"] += 1
+        role_stats[role]["total_cap"] += cap_score
+        role_stats[role]["total_perf"] += perf_score
+    
+    # Calculate averages
+    for role in role_stats:
+        count = role_stats[role]["count"]
+        role_stats[role]["avg_cap"] = round(role_stats[role]["total_cap"] / count, 1)
+        role_stats[role]["avg_perf"] = round(role_stats[role]["total_perf"] / count, 1)
+        del role_stats[role]["total_cap"]
+        del role_stats[role]["total_perf"]
+    
+    return {
+        "total_interviews": len(sessions),
+        "gap_distribution": gap_counts,
+        "avg_capability_score": round(total_cap / len(sessions), 1),
+        "avg_performance_score": round(total_perf / len(sessions), 1),
+        "role_breakdown": role_stats
+    }
+
 @api_router.post("/seed")
 async def seed_data():
     existing = await db.companies.find_one({"name": "Google"}, {"_id": 0})
