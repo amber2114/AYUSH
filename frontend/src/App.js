@@ -52,6 +52,23 @@ function App() {
     );
   }
 
+  // Role-based routing helper
+  const getRoleBasedDashboard = () => {
+    if (!user) return <Navigate to="/login" />;
+    
+    switch (user.role) {
+      case "tpo":
+        return <TPODashboard user={user} />;
+      case "company":
+        return <CompanyDashboard user={user} />;
+      case "alumni":
+        return <AlumniDashboard user={user} />;
+      case "student":
+      default:
+        return <Dashboard user={user} />;
+    }
+  };
+
   return (
     <div className="App dark">
       <BrowserRouter>
@@ -59,7 +76,14 @@ function App() {
           <Route path="/" element={user ? <Navigate to="/dashboard" /> : <Landing />} />
           <Route path="/login" element={user ? <Navigate to="/dashboard" /> : <Login setUser={setUser} />} />
           <Route path="/signup" element={user ? <Navigate to="/dashboard" /> : <Signup setUser={setUser} />} />
-          <Route path="/dashboard" element={user ? <Dashboard user={user} /> : <Navigate to="/login" />} />
+          
+          {/* Role-based dashboards */}
+          <Route path="/dashboard" element={getRoleBasedDashboard()} />
+          <Route path="/tpo/dashboard" element={user?.role === "tpo" ? <TPODashboard user={user} /> : <Navigate to="/dashboard" />} />
+          <Route path="/company/dashboard" element={user?.role === "company" ? <CompanyDashboard user={user} /> : <Navigate to="/dashboard" />} />
+          <Route path="/alumni/dashboard" element={user?.role === "alumni" ? <AlumniDashboard user={user} /> : <Navigate to="/dashboard" />} />
+          
+          {/* Student routes */}
           <Route path="/companies" element={user ? <Companies user={user} /> : <Navigate to="/login" />} />
           <Route path="/companies/:id" element={user ? <CompanyDetail user={user} /> : <Navigate to="/login" />} />
           <Route path="/roadmap/:companyId" element={user ? <Roadmap user={user} /> : <Navigate to="/login" />} />
