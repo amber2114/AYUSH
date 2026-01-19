@@ -1,0 +1,354 @@
+<analysis>**original_problem_statement:**
+The initial request was to build a production-ready, full-stack AI-driven campus placement platform called Selectra. The platform is for students and includes features like JWT authentication, a student dashboard with a readiness score, a company database with DNA analysis, an AI-powered preparation roadmap generator, a resume analyzer, and an application management system.
+
+This was significantly expanded with three subsequent enhancement requests to transform the application into a multi-stakeholder ecosystem:
+1.  **TPO (Training & Placement Officer) Role:** A comprehensive, analytics-first dashboard for TPOs to monitor placement health. Key features include a Company Trust Index, Student Readiness Funnel, Fairness & Bias Reports, Skill Gap Heatmaps, and aggregated insights from companies and alumni.
+2.  **Alumni Role:** An industry-intelligence contribution platform for alumni to share real-world insights about companies, validate student skills, report hiring trends, and conduct mock interviews. The goal is to make company DNA and student readiness scores more realistic.
+3.  **Company/Recruiter Role:** A professional hiring intelligence dashboard for companies. Features include a pre-hire Company DNA setup form, explainable AI-driven candidate shortlists, post-hire Expectation vs. Reality analytics, and a structured feedback submission system.
+
+**User's preferred language**: English
+
+**what currently exists?**
+A full-stack application with four user roles (Student, TPO, Alumni, Company).
+- **Backend**: A single  file in FastAPI has been implemented, containing all models (Users, Companies, Resumes, Applications, Roadmaps, Interviews, Alumni, TPO, PlacementDrives) and API endpoints for all four roles. It connects to a MongoDB database.
+- **Frontend**: A React application with role-based routing. The initial student-facing UI and functionality are largely complete. The highly detailed, data-rich dashboards for the TPO, Alumni, and Company roles have been created with extensive visualizations using Recharts, based on the user's specific prompts. The UI for these new roles has been visually verified with screenshots and appears to match the requirements.
+
+**Last working item**:
+- **Last item agent was working**: Implementing the final enhancement request for the **Company/Recruiter Dashboard**.
+- **Status**: IN PROGRESS
+- **Agent Testing Done**: N
+- **Which testing method agent to use?**: screenshot tool
+- **User Testing Done**: N
+
+**All Pending/In progress Issue list**:
+- **Issue 1**:  (P0) Verify the newly implemented Company Dashboard UI.
+- **Issue 2**:  (P1) The backend roadmap generation feature is likely timing out on AI calls.
+
+**Issues Detail**:
+- **Issue 1: Verify the newly implemented Company Dashboard UI**
+    - **Attempted fixes**: The agent overwrote  with the enhanced code but has not yet tested it.
+    - **Next debug checklist**: Use the  tool to visually inspect the  route after logging in as a Company user. Ensure it matches the professional, intelligence-driven UI specified in the user's prompt.
+    - **Why fix this issue and what will be achieved with the fix?**: This is the final piece of the major feature enhancement. Verifying it completes the UI build-out for all new roles.
+    - **Status**: NOT STARTED
+    - **Is recurring issue?**: N
+    - **Should Test frontend/backend/both after fix?**: frontend
+    - **Blocked on other issue**: None
+
+- **Issue 2: Roadmap generation may be timing out**
+    - **Attempted fixes**: None. The agent observed a potential timeout or error during manual testing (Message 86) but moved on to other tasks.
+    - **Next debug checklist**:
+        1. Manually test the Generate Roadmap feature again from the student dashboard.
+        2. Check the backend logs (==> /var/log/supervisor/backend.err.log <==
+Traceback (most recent call last):
+  File "/root/.venv/lib/python3.11/site-packages/fastapi/encoders.py", line 322, in jsonable_encoder
+    data = dict(obj)
+           ^^^^^^^^^
+TypeError: 'ObjectId' object is not iterable
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/root/.venv/lib/python3.11/site-packages/fastapi/encoders.py", line 327, in jsonable_encoder
+    data = vars(obj)
+           ^^^^^^^^^
+TypeError: vars() argument must have __dict__ attribute
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/root/.venv/lib/python3.11/site-packages/uvicorn/protocols/http/h11_impl.py", line 408, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.venv/lib/python3.11/site-packages/uvicorn/middleware/proxy_headers.py", line 84, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.venv/lib/python3.11/site-packages/fastapi/applications.py", line 1054, in __call__
+    await super().__call__(scope, receive, send)
+  File "/root/.venv/lib/python3.11/site-packages/starlette/applications.py", line 123, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/root/.venv/lib/python3.11/site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File "/root/.venv/lib/python3.11/site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "/root/.venv/lib/python3.11/site-packages/starlette/middleware/cors.py", line 85, in __call__
+    await self.app(scope, receive, send)
+  File "/root/.venv/lib/python3.11/site-packages/starlette/middleware/exceptions.py", line 65, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/root/.venv/lib/python3.11/site-packages/starlette/_exception_handler.py", line 64, in wrapped_app
+    raise exc
+  File "/root/.venv/lib/python3.11/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    await app(scope, receive, sender)
+  File "/root/.venv/lib/python3.11/site-packages/starlette/routing.py", line 756, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/root/.venv/lib/python3.11/site-packages/starlette/routing.py", line 776, in app
+    await route.handle(scope, receive, send)
+  File "/root/.venv/lib/python3.11/site-packages/starlette/routing.py", line 297, in handle
+    await self.app(scope, receive, send)
+  File "/root/.venv/lib/python3.11/site-packages/starlette/routing.py", line 77, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/root/.venv/lib/python3.11/site-packages/starlette/_exception_handler.py", line 64, in wrapped_app
+    raise exc
+  File "/root/.venv/lib/python3.11/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    await app(scope, receive, sender)
+  File "/root/.venv/lib/python3.11/site-packages/starlette/routing.py", line 72, in app
+    response = await func(request)
+               ^^^^^^^^^^^^^^^^^^^
+  File "/root/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 296, in app
+    content = await serialize_response(
+              ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.venv/lib/python3.11/site-packages/fastapi/routing.py", line 180, in serialize_response
+    return jsonable_encoder(response_content)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.venv/lib/python3.11/site-packages/fastapi/encoders.py", line 287, in jsonable_encoder
+    encoded_value = jsonable_encoder(
+                    ^^^^^^^^^^^^^^^^^
+  File "/root/.venv/lib/python3.11/site-packages/fastapi/encoders.py", line 330, in jsonable_encoder
+    raise ValueError(errors) from e
+ValueError: [TypeError("'ObjectId' object is not iterable"), TypeError('vars() argument must have __dict__ attribute')]
+INFO:     Will watch for changes in these directories: ['/app/backend']
+INFO:     Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
+INFO:     Started reloader process [48] using WatchFiles
+INFO:     Started server process [72]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+WARNING:  WatchFiles detected changes in 'server.py'. Reloading...
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [72]
+INFO:     Started server process [201]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [201]
+INFO:     Stopping reloader process [48]
+INFO:     Will watch for changes in these directories: ['/app/backend']
+INFO:     Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
+INFO:     Started reloader process [213] using WatchFiles
+INFO:     Started server process [215]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+2026-01-19 10:47:47,855 - passlib.handlers.bcrypt - WARNING - (trapped) error reading bcrypt version
+Traceback (most recent call last):
+  File "/root/.venv/lib/python3.11/site-packages/passlib/handlers/bcrypt.py", line 620, in _load_backend_mixin
+    version = _bcrypt.__about__.__version__
+              ^^^^^^^^^^^^^^^^^
+AttributeError: module 'bcrypt' has no attribute '__about__'
+INFO:     Will watch for changes in these directories: ['/app/backend']
+INFO:     Uvicorn running on http://0.0.0.0:8001 (Press CTRL+C to quit)
+INFO:     Started reloader process [48] using WatchFiles
+
+==> /var/log/supervisor/backend.out.log <==
+INFO:     10.64.138.28:45380 - "GET /api/tpo/company-readiness-distribution HTTP/1.1" 200 OK
+INFO:     10.64.134.68:41076 - "GET /api/tpo/alumni-insights HTTP/1.1" 200 OK
+INFO:     10.64.138.6:38804 - "GET /api/tpo/branch-performance HTTP/1.1" 200 OK
+INFO:     10.64.138.28:45352 - "GET /api/tpo/student-skill-gaps HTTP/1.1" 200 OK
+INFO:     10.64.138.6:38804 - "GET /api/tpo/student-readiness-funnel HTTP/1.1" 200 OK
+INFO:     10.64.131.79:53648 - "GET /api/auth/me HTTP/1.1" 200 OK
+INFO:     10.64.131.71:38704 - "GET /api/auth/me HTTP/1.1" 200 OK
+INFO:     10.64.131.71:38704 - "GET /api/tpo/branch-performance HTTP/1.1" 200 OK
+INFO:     10.64.131.79:53648 - "GET /api/tpo/company-readiness-distribution HTTP/1.1" 200 OK
+INFO:     10.64.131.79:53652 - "GET /api/tpo/company-trust-index HTTP/1.1" 200 OK
+INFO:     10.64.131.79:53650 - "GET /api/tpo/student-skill-gaps HTTP/1.1" 200 OK
+INFO:     10.64.131.70:58556 - "GET /api/tpo/dashboard HTTP/1.1" 200 OK
+INFO:     10.64.131.70:58570 - "GET /api/tpo/fairness-reports HTTP/1.1" 200 OK
+INFO:     10.64.131.70:58562 - "GET /api/tpo/student-readiness-funnel HTTP/1.1" 200 OK
+INFO:     10.64.131.70:58576 - "GET /api/tpo/alumni-insights HTTP/1.1" 200 OK
+INFO:     10.64.131.70:58570 - "GET /api/tpo/branch-performance HTTP/1.1" 200 OK
+INFO:     10.64.131.71:38704 - "GET /api/tpo/company-readiness-distribution HTTP/1.1" 200 OK
+INFO:     10.64.131.79:53652 - "GET /api/tpo/student-readiness-funnel HTTP/1.1" 200 OK
+INFO:     10.64.131.79:53658 - "GET /api/tpo/student-skill-gaps HTTP/1.1" 200 OK
+INFO:     10.64.131.71:38718 - "GET /api/tpo/company-trust-index HTTP/1.1" 200 OK
+INFO:     10.64.131.79:53648 - "GET /api/tpo/dashboard HTTP/1.1" 200 OK
+INFO:     10.64.131.70:58570 - "GET /api/tpo/fairness-reports HTTP/1.1" 200 OK
+INFO:     10.64.131.70:58556 - "GET /api/tpo/alumni-insights HTTP/1.1" 200 OK
+INFO:     10.64.131.71:39874 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     10.64.131.79:56806 - "GET /api/tpo/student-skill-gaps HTTP/1.1" 200 OK
+INFO:     10.64.131.79:56822 - "GET /api/tpo/company-trust-index HTTP/1.1" 200 OK
+INFO:     10.64.131.79:56806 - "GET /api/tpo/branch-performance HTTP/1.1" 200 OK
+INFO:     10.64.131.71:39874 - "GET /api/tpo/dashboard HTTP/1.1" 200 OK
+INFO:     10.64.131.70:40922 - "GET /api/tpo/company-readiness-distribution HTTP/1.1" 200 OK
+INFO:     10.64.131.70:40928 - "GET /api/tpo/student-readiness-funnel HTTP/1.1" 200 OK
+INFO:     10.64.131.71:39874 - "GET /api/tpo/fairness-reports HTTP/1.1" 200 OK
+INFO:     10.64.131.70:40930 - "GET /api/tpo/alumni-insights HTTP/1.1" 200 OK
+INFO:     10.64.131.70:40928 - "GET /api/tpo/student-skill-gaps HTTP/1.1" 200 OK
+INFO:     10.64.131.79:56822 - "GET /api/tpo/company-trust-index HTTP/1.1" 200 OK
+INFO:     10.64.131.79:56822 - "GET /api/tpo/student-readiness-funnel HTTP/1.1" 200 OK
+INFO:     10.64.131.70:40928 - "GET /api/tpo/company-readiness-distribution HTTP/1.1" 200 OK
+INFO:     10.64.131.71:39874 - "GET /api/tpo/dashboard HTTP/1.1" 200 OK
+INFO:     10.64.131.79:56824 - "GET /api/tpo/alumni-insights HTTP/1.1" 200 OK
+INFO:     10.64.131.71:39874 - "GET /api/tpo/branch-performance HTTP/1.1" 200 OK
+INFO:     10.64.131.71:52442 - "GET /api/tpo/fairness-reports HTTP/1.1" 200 OK
+INFO:     10.64.131.198:44566 - "OPTIONS /api/auth/signup HTTP/1.1" 200 OK
+INFO:     10.64.134.5:49244 - "POST /api/auth/signup HTTP/1.1" 200 OK
+INFO:     10.64.131.198:44566 - "OPTIONS /api/alumni/dashboard HTTP/1.1" 200 OK
+INFO:     10.64.131.198:44566 - "OPTIONS /api/alumni/review-queue HTTP/1.1" 200 OK
+INFO:     10.64.134.5:49244 - "GET /api/alumni/dashboard HTTP/1.1" 200 OK
+INFO:     10.64.134.10:60034 - "OPTIONS /api/alumni/review-queue HTTP/1.1" 200 OK
+INFO:     10.64.134.10:60036 - "OPTIONS /api/alumni/dashboard HTTP/1.1" 200 OK
+INFO:     10.64.134.5:49244 - "GET /api/alumni/dashboard HTTP/1.1" 200 OK
+INFO:     10.64.131.198:44568 - "GET /api/alumni/review-queue HTTP/1.1" 200 OK
+INFO:     10.64.131.198:44568 - "GET /api/alumni/review-queue HTTP/1.1" 200 OK
+INFO:     10.64.138.6:43094 - "POST /api/auth/signup HTTP/1.1" 200 OK
+INFO:     10.64.134.68:37324 - "GET /api/alumni/dashboard HTTP/1.1" 200 OK
+INFO:     10.64.138.28:38694 - "GET /api/alumni/review-queue HTTP/1.1" 200 OK
+INFO:     10.64.138.6:43094 - "GET /api/alumni/dashboard HTTP/1.1" 200 OK
+INFO:     10.64.138.28:38694 - "GET /api/alumni/review-queue HTTP/1.1" 200 OK
+INFO:     10.64.134.5:54136 - "GET /api/auth/me HTTP/1.1" 200 OK
+INFO:     10.64.134.6:48912 - "GET /api/auth/me HTTP/1.1" 200 OK
+INFO:     10.64.134.10:49426 - "GET /api/alumni/dashboard HTTP/1.1" 200 OK
+INFO:     10.64.134.10:49430 - "GET /api/alumni/review-queue HTTP/1.1" 200 OK
+INFO:     10.64.134.6:48912 - "GET /api/alumni/dashboard HTTP/1.1" 200 OK
+INFO:     10.64.134.10:49430 - "GET /api/alumni/review-queue HTTP/1.1" 200 OK
+INFO:     10.64.134.5:47236 - "POST /api/auth/login HTTP/1.1" 401 Unauthorized
+INFO:     10.64.134.68:53514 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     10.64.138.6:57424 - "GET /api/analytics/readiness HTTP/1.1" 200 OK
+INFO:     10.64.138.6:57424 - "GET /api/applications/my HTTP/1.1" 200 OK
+INFO:     10.64.138.28:40510 - "GET /api/companies HTTP/1.1" 200 OK
+INFO:     10.64.134.68:53514 - "GET /api/applications/my HTTP/1.1" 200 OK
+INFO:     10.64.138.28:40510 - "GET /api/analytics/readiness HTTP/1.1" 200 OK
+INFO:     10.64.134.68:53514 - "GET /api/companies HTTP/1.1" 200 OK
+INFO:     10.64.134.68:34334 - "GET /api/auth/me HTTP/1.1" 200 OK
+INFO:     10.64.138.28:40514 - "GET /api/auth/me HTTP/1.1" 200 OK
+INFO:     10.64.138.28:40514 - "GET /api/analytics/readiness HTTP/1.1" 200 OK
+INFO:     10.64.134.68:34334 - "GET /api/companies HTTP/1.1" 200 OK
+INFO:     10.64.138.6:57440 - "GET /api/applications/my HTTP/1.1" 200 OK
+INFO:     10.64.134.68:34334 - "GET /api/companies HTTP/1.1" 200 OK
+INFO:     10.64.138.28:40514 - "GET /api/applications/my HTTP/1.1" 200 OK
+INFO:     10.64.138.6:57440 - "GET /api/analytics/readiness HTTP/1.1" 200 OK
+INFO:     10.64.138.28:54166 - "POST /api/auth/login HTTP/1.1" 200 OK
+INFO:     10.64.138.28:54166 - "GET /api/tpo/fairness-reports HTTP/1.1" 200 OK
+INFO:     10.64.134.68:57114 - "GET /api/tpo/company-trust-index HTTP/1.1" 200 OK
+INFO:     10.64.134.68:57104 - "GET /api/tpo/dashboard HTTP/1.1" 200 OK
+INFO:     10.64.138.6:46566 - "GET /api/tpo/student-readiness-funnel HTTP/1.1" 200 OK
+INFO:     10.64.138.6:46578 - "GET /api/tpo/alumni-insights HTTP/1.1" 200 OK
+INFO:     10.64.138.6:46566 - "GET /api/tpo/company-readiness-distribution HTTP/1.1" 200 OK
+INFO:     10.64.134.68:57104 - "GET /api/tpo/branch-performance HTTP/1.1" 200 OK
+INFO:     10.64.138.28:54166 - "GET /api/tpo/student-skill-gaps HTTP/1.1" 200 OK
+INFO:     10.64.138.28:54166 - "GET /api/tpo/fairness-reports HTTP/1.1" 200 OK
+INFO:     10.64.138.28:54166 - "GET /api/tpo/company-trust-index HTTP/1.1" 200 OK
+INFO:     10.64.134.68:57114 - "GET /api/tpo/student-readiness-funnel HTTP/1.1" 200 OK
+INFO:     10.64.134.68:57104 - "GET /api/tpo/dashboard HTTP/1.1" 200 OK
+INFO:     10.64.138.6:46578 - "GET /api/tpo/alumni-insights HTTP/1.1" 200 OK
+INFO:     10.64.138.6:46578 - "GET /api/tpo/student-skill-gaps HTTP/1.1" 200 OK
+INFO:     10.64.134.68:57104 - "GET /api/tpo/company-readiness-distribution HTTP/1.1" 200 OK
+INFO:     10.64.138.6:46584 - "GET /api/tpo/branch-performance HTTP/1.1" 200 OK
+INFO:     10.64.138.6:42838 - "OPTIONS /api/auth/signup HTTP/1.1" 200 OK
+INFO:     10.64.138.6:42838 - "POST /api/auth/signup HTTP/1.1" 200 OK
+INFO:     10.64.131.71:52844 - "OPTIONS /api/companies/dashboard HTTP/1.1" 200 OK
+INFO:     10.64.131.79:38182 - "OPTIONS /api/companies/dashboard HTTP/1.1" 200 OK
+INFO:     10.64.131.70:57160 - "GET /api/companies/dashboard HTTP/1.1" 200 OK
+INFO:     10.64.131.70:57160 - "GET /api/companies/dashboard HTTP/1.1" 200 OK) for any timeout errors or exceptions related to the AI call in the  endpoint.
+        3. The AI call is likely a long-running process. The endpoint should be refactored to be asynchronous (e.g., return a task ID immediately and have the frontend poll for the result).
+    - **Why fix this issue and what will be achieved with the fix?**: This is a core feature for the student user flow. Fixing it will make the student preparation path functional.
+    - **Status**: NOT STARTED
+    - **Is recurring issue?**: N
+    - **Should Test frontend/backend/both after fix?**: both
+    - **Blocked on other issue**: None
+
+**In progress Task List**:
+- **Task 1: Complete and Test the Multi-Stakeholder Ecosystem**
+    - **Where to resume**: The UI for all three new dashboards (TPO, Alumni, Company) has been created. The immediate next step is to visually verify the Company Dashboard. After that, the task is to connect these frontend components to the backend APIs to fetch and display live data, replacing the static/mock data currently used for UI development. Finally, perform end-to-end functional testing for all three new roles.
+    - **What will be achieved with this?**: This will make the new TPO, Alumni, and Company dashboards fully functional and data-driven, completing the core requirements of the enhancement requests.
+    - **Status**: IN PROGRESS
+    - **Should Test frontend/backend/both after fix?**: both
+    - **Blocked on something**: None
+
+**Upcoming and Future Tasks**
+- **Upcoming Tasks**:
+    - **P0: Full End-to-End Testing**: After wiring up the new dashboards, use the  to conduct a comprehensive test of all four user flows (Student, TPO, Alumni, Company).
+    - **P1: Seed Database for New Roles**: Create a script or use the API to seed the database with realistic data for alumni contributions, company feedback, and placement drives to fully populate the new dashboards for a compelling demo.
+- **Future Tasks**:
+    - **P2: TPO Report Generation**: Implement the backend logic for the Download Report feature on the TPO dashboard to generate PDF/CSV files.
+    - **P2: Alumni Mock Interview System**: Build out the scheduling and feedback interface for alumni to conduct mock interviews, as detailed in the user's prompt.
+
+**Completed work in this session**
+- Full-stack MVP implementation of the Selectra platform for the **Student** role, including auth, dashboard, company browsing, resume analysis, application tracking, and analytics.
+- Complete UI/UX implementation of three new, highly-detailed dashboards for **TPO, Alumni, and Company** roles, featuring complex data visualizations (heatmaps, funnels, charts).
+- Backend extension with new MongoDB models and FastAPI endpoints to support all new roles and features.
+- Implementation of role-based authentication and routing in the React frontend.
+
+**Earlier issues found/mentioned but not fixed**
+- **Issue 1: Roadmap Generation Timeout**
+    - **Debug checklist**:
+        1. Re-test the feature.
+        2. Check backend logs for errors from the  endpoint.
+        3. Investigate if the AI call is synchronous and causing a timeout. Consider making it an async task.
+    - **Why to solve this issue and what will be achieved with this?**: It's a critical part of the student's preparation journey.
+    - **Should Test frontend/backend/both after fix**: both
+    - **Is recurring issue?**: N
+
+**Known issue recurrence from previous fork**
+- None
+
+**Code Architecture**
+
+
+**Key Technical Concepts**
+- **Frontend**: React, Tailwind CSS, Recharts (for complex data visualization)
+- **Backend**: FastAPI, MongoDB (via )
+- **Authentication**: JWT-based custom authentication with Role-Based Access Control (RBAC).
+- **AI Integration**: OpenAI GPT-5.2 is intended for resume analysis and feedback, accessed via the Emergent LLM Key.
+
+**key DB schema**
+- **users**: {email, password, name, role: 'student' | 'tpo' | 'alumni' | 'company'}
+- **companies**: {companyName, preDriveForms: [{}], postDriveFeedback: [{}], dnaProfile: {}, trustIndex}
+- **alumni**: {email, currentCompany, contributions: {companyInsights: [], profileValidations: []}, impactScore}
+- **placementdrives**: {company, status, timeline, applicants, shortlisted, selected}
+- *(Other collections: resumes, applications, roadmaps, interviews)*
+
+**changes in tech stack**
+- None. The stack remains FastAPI, React, and MongoDB.
+
+**All files of reference**
+- : Contains the entire backend logic, including models and API endpoints for all four user roles. It was updated via a full overwrite.
+- : Contains the main application routing, updated to handle the four different user roles.
+- : Updated to include a role selection dropdown.
+- : Newly created, contains the full UI for the TPO command center.
+- : Newly created and enhanced, serves as the alumni intelligence contribution platform.
+- : Newly created and enhanced, acts as the company hiring intelligence dashboard.
+
+**Critical Info for New Agent**
+- The recent major feature enhancements (TPO, Alumni, Company roles) were implemented by overwriting entire files (, , , ). While the UI has been visually checked and looks correct, the functionality is not yet wired to the backend.
+- The next crucial step is to connect the frontend dashboard components to their respective backend APIs to fetch and display dynamic data.
+- The user provides extremely detailed, high-quality prompts for feature enhancements. Adhere to them strictly.
+
+**documents and test reports created in this job**
+- : A script created to export data from MongoDB collections into JSON files.
+
+**Last 10 User Messages and any pending HUMAN messages**
+1.  **User**: Provided a detailed prompt to create the TPO dashboard.
+2.  **Agent**: Acknowledged and implemented the TPO dashboard.
+3.  **Agent**: Showcased the impressive TPO dashboard via screenshots.
+4.  **User**: Provided a detailed prompt to enhance the Alumni dashboard.
+5.  **Agent**: Acknowledged and implemented the enhanced Alumni dashboard.
+6.  **Agent**: Showcased the new professional-style Alumni dashboard via screenshots.
+7.  **User**: Provided a detailed prompt to enhance the Company dashboard.
+8.  **Agent**: Acknowledged the request.
+9.  **Agent**: Overwrote the  file with the new implementation.
+10. **Agent**: Was about to test the enhanced Company Dashboard.
+
+**Project Health Check:**
+- **Broken**:
+    - The Roadmap Generation feature is suspected to be broken due to a potential timeout.
+- **Mocked**:
+    - The TPO, Alumni, and Company dashboards are currently displaying static, hardcoded data for UI/UX purposes. They need to be connected to the backend APIs to become functional.
+
+**3rd Party Integrations**
+- **OpenAI GPT-5.2**: For AI-driven resume analysis, feedback generation, and other intelligence features. Uses Emergent LLM Key.
+- **Recharts**: Charting library used extensively in the React frontend for all dashboards.
+
+**Testing status**
+- **Testing agent used after significant changes**: NO (Agent called it, but proceeded manually before it finished).
+- **Troubleshoot agent used after agent stuck in loop**: NO
+- **Test files created**: None.
+- **Known regressions**: None identified.
+
+**Credentials to test flow:**
+- User creation can be done via the signup page. Choose the desired role (, , , ) during registration.
+
+**What agent forgot to execute**
+- The agent did not resolve the potential timeout issue with the Roadmap Generation feature.
+- The agent has not yet connected the new TPO, Alumni, and Company frontend dashboards to the backend APIs to fetch and display live data. They are currently UI shells with static data.</analysis>
