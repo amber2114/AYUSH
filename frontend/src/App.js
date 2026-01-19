@@ -12,6 +12,9 @@ import Applications from "@/pages/Applications";
 import MockInterview from "@/pages/MockInterview";
 import Analytics from "@/pages/Analytics";
 import Profile from "@/pages/Profile";
+import TPODashboard from "@/pages/TPODashboard";
+import CompanyDashboard from "@/pages/CompanyDashboard";
+import AlumniDashboard from "@/pages/AlumniDashboard";
 import "@/App.css";
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
