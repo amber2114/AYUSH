@@ -181,7 +181,7 @@ export default function Analytics({ user }) {
           <div className="glass-card p-8">
             <h2 className="text-2xl font-bold font-heading mb-6">Top Skills to Develop</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {skills
+              {[...skills]
                 .sort((a, b) => a.current_level - b.current_level)
                 .slice(0, 6)
                 .map((skill) => (
