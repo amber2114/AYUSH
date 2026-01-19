@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Target, Upload, LogOut, TrendingUp, Building2, FileText, Award, BarChart3 } from "lucide-react";
+import { Target, Upload, LogOut, TrendingUp, Building2, FileText, Award, BarChart3, Brain, Video } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
