@@ -185,6 +185,25 @@ export default function Dashboard({ user }) {
 
           {/* Quick Actions */}
           <div className="md:col-span-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* AI Mock Interview - Featured Card */}
+            <div className="glass-card p-6 hover:-translate-y-1 transition-transform cursor-pointer md:col-span-2 border border-[#00F0FF]/30 bg-gradient-to-r from-[#00F0FF]/5 to-[#7000FF]/5" onClick={() => navigate("/mock-interview-ai")} data-testid="quick-action-ai-mock-interview">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-4">
+                  <div className="w-14 h-14 rounded-full bg-gradient-to-r from-[#00F0FF] to-[#7000FF] flex items-center justify-center">
+                    <Brain className="w-7 h-7 text-white" />
+                  </div>
+                  <div>
+                    <h3 className="text-xl font-semibold mb-1">AI Mock Interview</h3>
+                    <p className="text-gray-400 text-sm">Discover your Confidence vs Capability Gap with AI-evaluated video interviews</p>
+                  </div>
+                </div>
+                <div className="hidden md:flex items-center space-x-2 text-[#00F0FF]">
+                  <Video className="w-5 h-5" />
+                  <span className="text-sm font-medium">Start Now</span>
+                </div>
+              </div>
+            </div>
+
             <div className="glass-card p-6 hover:-translate-y-1 transition-transform cursor-pointer" onClick={() => navigate("/profile")} data-testid="quick-action-upload-resume">
               <div className="w-12 h-12 rounded-full bg-gradient-to-r from-[#00F0FF] to-[#7000FF] flex items-center justify-center mb-4">
                 <Upload className="w-6 h-6 text-black" />
