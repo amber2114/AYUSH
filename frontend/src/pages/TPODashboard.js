@@ -19,6 +19,7 @@ export default function TPODashboard({ user }) {
   const [funnel, setFunnel] = useState([]);
   const [alumniInsights, setAlumniInsights] = useState(null);
   const [fairness, setFairness] = useState(null);
+  const [mockInterviewSummary, setMockInterviewSummary] = useState(null);
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
