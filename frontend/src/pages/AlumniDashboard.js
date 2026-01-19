@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Target, LogOut, MessageSquare, Award, TrendingUp, Users } from "lucide-react";
+import { Target, LogOut, MessageSquare, Award, TrendingUp, Users, FileCheck, Briefcase, AlertCircle, CheckCircle2, Star, TrendingDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
