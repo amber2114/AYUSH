@@ -10,6 +10,7 @@ import CompanyDetail from "@/pages/CompanyDetail";
 import Roadmap from "@/pages/Roadmap";
 import Applications from "@/pages/Applications";
 import MockInterview from "@/pages/MockInterview";
+import MockInterviewAI from "@/pages/MockInterviewAI";
 import Analytics from "@/pages/Analytics";
 import Profile from "@/pages/Profile";
 import TPODashboard from "@/pages/TPODashboard";
